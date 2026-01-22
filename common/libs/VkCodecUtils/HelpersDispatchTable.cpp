@@ -16,6 +16,7 @@ void InitDispatchTableTop(PFN_vkGetInstanceProcAddr getInstanceProcAddrFunc, VkI
 void InitDispatchTableMiddle(VkInstance instance, bool include_bottom, VkInterfaceFunctions* pVkFunctions)
 {
     PFN_vkGetInstanceProcAddr getInstanceProcAddrFunc = pVkFunctions->GetInstanceProcAddr;
+    pVkFunctions->CreateDebugUtilsMessenger = reinterpret_cast<PFN_vkCreateDebugUtilsMessengerEXT>(getInstanceProcAddrFunc(instance, "vkCreateDebugUtilsMessengerEXT"));
     pVkFunctions->DestroyInstance = reinterpret_cast<PFN_vkDestroyInstance>(getInstanceProcAddrFunc(instance, "vkDestroyInstance"));
     pVkFunctions->EnumeratePhysicalDevices = reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(getInstanceProcAddrFunc(instance, "vkEnumeratePhysicalDevices"));
     pVkFunctions->GetPhysicalDeviceFeatures = reinterpret_cast<PFN_vkGetPhysicalDeviceFeatures>(getInstanceProcAddrFunc(instance, "vkGetPhysicalDeviceFeatures"));

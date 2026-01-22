@@ -330,6 +330,18 @@ static int DumpSoLibs()
 }
 #endif
 
+static VKAPI_ATTR VkBool32 VKAPI_CALL vkDebugCallback2(
+    VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
+    VkDebugUtilsMessageTypeFlagsEXT messageType,
+    const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
+    void* pUserData)
+{
+    VulkanDeviceContext *ctx = reinterpret_cast<VulkanDeviceContext *>(pUserData);
+
+    std::cout << pCallbackData->pMessage << "\n";
+    return false;
+}
+
 VkResult VulkanDeviceContext::InitVkInstance(const char * pAppName, VkInstance vkInstance, bool verbose)
 {
     VkResult result = CheckAllInstanceLayers(verbose);
@@ -354,6 +366,20 @@ VkResult VulkanDeviceContext::InitVkInstance(const char * pAppName, VkInstance v
     instance_info.ppEnabledLayerNames = m_reqInstanceLayers.data();
     instance_info.enabledExtensionCount = (uint32_t)m_reqInstanceExtensions.size();
     instance_info.ppEnabledExtensionNames = m_reqInstanceExtensions.data();
+
+    VkDebugUtilsMessengerCreateInfoEXT debugMsg = {};
+    debugMsg.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
+    debugMsg.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT |
+								VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT |
+								VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
+							VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+
+    debugMsg.messageType =
+        VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
+        VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
+        VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
+    debugMsg.pfnUserCallback = vkDebugCallback2;
+    instance_info.pNext = &debugMsg;
 
     if (vkInstance == VK_NULL_HANDLE) {
         result = CreateInstance(&instance_info, nullptr, &m_instance);
@@ -412,6 +438,7 @@ VkResult VulkanDeviceContext::InitDebugReport(bool validate, bool validateVerbos
     if (!validate) {
         return VK_SUCCESS;
     }
+#if 1
     VkDebugReportCallbackCreateInfoEXT debug_report_info = {};
     debug_report_info.sType = VK_STRUCTURE_TYPE_DEBUG_REPORT_CREATE_INFO_EXT;
 
@@ -423,9 +450,27 @@ VkResult VulkanDeviceContext::InitDebugReport(bool validate, bool validateVerbos
     }
 
     debug_report_info.pfnCallback = debugReportCallback;
-    debug_report_info.pUserData = reinterpret_cast<void *>(this);
+    debug_report_info.pUserData = reinterpret_cast<void*>(this);
 
     return CreateDebugReportCallbackEXT(m_instance, &debug_report_info, nullptr, &m_debugReport);
+#else
+    VkDebugUtilsMessengerCreateInfoEXT debugMsg = {};
+    debugMsg.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
+    debugMsg.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT |
+								VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT |
+								VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
+							VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+
+    debugMsg.messageType =
+        VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
+        VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
+        VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
+    debugMsg.pUserData = this;
+    debugMsg.pfnUserCallback = vkDebugCallback2;
+
+    VkDebugUtilsMessengerEXT msg;
+    return CreateDebugUtilsMessenger(m_instance, &debugMsg, nullptr, &msg);
+#endif
 }
 
 VkResult VulkanDeviceContext::InitPhysicalDevice(int32_t deviceId, const vk::DeviceUuidUtils& deviceUuid,
@@ -1071,6 +1116,7 @@ VkResult VulkanDeviceContext::InitVulkanDecoderDevice(const char * pAppName,
 
     static const char* const requiredInstanceExtensions[] = {
         VK_EXT_DEBUG_REPORT_EXTENSION_NAME,
+        VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
         nullptr
     };
 

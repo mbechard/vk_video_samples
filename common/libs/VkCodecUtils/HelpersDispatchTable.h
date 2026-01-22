@@ -176,6 +176,7 @@ struct VkInterfaceFunctions {
     PFN_vkGetPhysicalDeviceExternalFenceProperties GetPhysicalDeviceExternalFenceProperties;
     PFN_vkGetPhysicalDeviceExternalSemaphoreProperties GetPhysicalDeviceExternalSemaphoreProperties;
     PFN_vkGetDescriptorSetLayoutSupport GetDescriptorSetLayoutSupport;
+    PFN_vkCreateDebugUtilsMessengerEXT CreateDebugUtilsMessenger;
 
 // VK_KHR_push_descriptor
     PFN_vkCmdPushDescriptorSetKHR CmdPushDescriptorSetKHR;
